@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landlord Japan Scout</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --panel: #16161f;
+  --border: #2a2a3a;
+  --red: #e8192c;
+  --red-dim: rgba(232,25,44,0.12);
+  --red-glow: rgba(232,25,44,0.25);
+  --gold: #c8a84b;
+  --gold-dim: rgba(200,168,75,0.1);
+  --text: #e8e0d5;
+  --muted: #5a5568;
+  --white: #f5f0eb;
+  --green: #39ff14;
+  --green-dim: rgba(57,255,20,0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Zen Kaku Gothic New', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Rising sun background */
+body::before {
+  content: '';
+  position: fixed;
+  bottom: -30vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 160vw;
+  height: 160vw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,25,44,0.04) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Horizontal lines like a rising sun */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 38px,
+    rgba(232,25,44,0.03) 38px,
+    rgba(232,25,44,0.03) 39px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 16px 80px;
+}
+
+/* Header */
+header {
+  padding: 32px 0 28px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 28px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.header-left {}
+
+.jp-title {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  color: var(--red);
+  letter-spacing: 6px;
+  margin-bottom: 6px;
+  opacity: 0.8;
+}
+
+.en-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.en-title span {
+  color: var(--red);
+}
+
+.subtitle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 3px;
+  margin-top: 6px;
+}
+
+.header-emblem {
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  background: var(--surface);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.header-emblem::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px solid rgba(232,25,44,0.3);
+}
+
+/* API Key section */
+.api-section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.api-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.api-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.api-status {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  margin-left: auto;
+}
+
+.api-status.connected {
+  background: var(--green-dim);
+  border: 1px solid var(--green);
+  color: var(--green);
+}
+
+.api-status.disconnected {
+  background: rgba(90,85,104,0.2);
+  border: 1px solid var(--muted);
+  color: var(--muted);
+}
+
+.api-row {
+  display: flex;
+  gap: 8px;
+}
+
+.api-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 14px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  outline: none;
+  letter-spacing: 1px;
+  transition: border-color 0.2s;
+}
+
+.api-input:focus { border-color: var(--gold); }
+.api-input::placeholder { color: var(--muted); }
+
+.btn-connect {
+  background: var(--gold-dim);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 10px 18px;
+  cursor: pointer;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-connect:hover { background: rgba(200,168,75,0.2); }
+
+.api-hint {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+
+.api-hint a {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+/* Search controls */
+.controls-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.control-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.control-box.full { grid-column: 1 / -1; }
+
+.control-head {
+  padding: 10px 14px;
+  background: rgba(232,25,44,0.04);
+  border-bottom: 1px solid var(--border);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--red);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.control-body { padding: 14px; }
+
+/* City selector */
+.city-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.city-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 8px 6px;
+  cursor: pointer;
+  font-family: 'Zen Kaku Gothic New', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  transition: all 0.15s;
+  user-select: none;
+  line-height: 1.3;
+}
+
+.city-btn .jp { font-family: 'Noto Serif JP', serif; font-size: 11px; display: block; opacity: 0.6; }
+
+.city-btn:hover { border-color: var(--red); color: var(--text); }
+.city-btn.selected {
+  background: var(--red-dim);
+  border-color: var(--red);
+  color: var(--white);
+}
+.city-btn.selected .jp { opacity: 1; }
+
+/* Category selector */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.cat-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 8px 6px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.cat-btn .icon { font-size: 18px; }
+.cat-btn:hover { border-color: var(--red); color: var(--text); }
+.cat-btn.selected {
+  background: var(--red-dim);
+  border-color: var(--red);
+  color: var(--white);
+}
+
+/* Scan button */
+.scan-wrap {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.btn-scan {
+  flex: 1;
+  background: var(--red-dim);
+  border: 1px solid var(--red);
+  color: var(--red);
+  padding: 16px;
+  cursor: pointer;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-scan::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(232,25,44,0.1), transparent);
+  transition: left 0.4s;
+}
+
+.btn-scan:hover::before { left: 100%; }
+.btn-scan:hover { background: rgba(232,25,44,0.2); box-shadow: 0 0 20px var(--red-glow); }
+.btn-scan:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.btn-scan.scanning {
+  color: var(--green);
+  border-color: var(--green);
+  background: var(--green-dim);
+  animation: scan-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes scan-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(57,255,20,0.3); }
+  50% { box-shadow: 0 0 16px rgba(57,255,20,0.2); }
+}
+
+.interval-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.interval-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+.interval-select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 10px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+  min-width: 90px;
+}
+
+/* Stats */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 14px 10px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--red);
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+
+.stat.active::after { transform: scaleX(1); }
+
+.stat-num {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1;
+  transition: color 0.3s;
+}
+
+.stat-num.red { color: var(--red); }
+.stat-num.green { color: var(--green); }
+.stat-num.gold { color: var(--gold); }
+
+.stat-lbl {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin-top: 5px;
+  text-transform: uppercase;
+}
+
+/* Results */
+.results-section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(232,25,44,0.03);
+}
+
+.results-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--red);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.results-count {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.btn-clear {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 3px 10px;
+  cursor: pointer;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+}
+
+.btn-clear:hover { border-color: var(--red); color: var(--red); }
+
+/* Property cards */
+.property-list {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.property-list::-webkit-scrollbar { width: 3px; }
+.property-list::-webkit-scrollbar-track { background: var(--surface); }
+.property-list::-webkit-scrollbar-thumb { background: var(--red); }
+
+.prop-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  animation: card-in 0.3s ease;
+  transition: background 0.15s;
+  cursor: default;
+}
+
+.prop-card:last-child { border-bottom: none; }
+.prop-card:hover { background: rgba(255,255,255,0.02); }
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.prop-cat-bar {
+  width: 4px;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+.prop-main {
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.prop-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prop-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.prop-addr {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.prop-city-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 1px 6px;
+  border: 1px solid rgba(200,168,75,0.3);
+  color: var(--gold);
+  opacity: 0.7;
+}
+
+.prop-jp-addr {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.prop-meta {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prop-meta .cat-tag {
+  background: var(--red-dim);
+  border: 1px solid rgba(232,25,44,0.2);
+  color: var(--red);
+  padding: 1px 6px;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.prop-side {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.prop-map-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 4px 10px;
+  cursor: pointer;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.prop-map-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.prop-coords {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  text-align: right;
+}
+
+/* Empty state */
+.empty-state {
+  padding: 52px 20px;
+  text-align: center;
+}
+
+.empty-kanji {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 48px;
+  color: rgba(232,25,44,0.15);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.empty-text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* Progress */
+.progress-wrap {
+  padding: 0 16px 14px;
+  display: none;
+}
+
+.progress-wrap.visible { display: block; }
+
+.progress-track {
+  height: 1px;
+  background: var(--border);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--red);
+  width: 0%;
+  transition: width 0.2s;
+  box-shadow: 0 0 6px var(--red);
+}
+
+.progress-text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+/* Alerts */
+.alert-stack {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 320px;
+  pointer-events: none;
+}
+
+.alert-card {
+  background: var(--panel);
+  border: 1px solid var(--green);
+  border-left: 4px solid var(--green);
+  padding: 14px 16px;
+  box-shadow: 0 0 24px rgba(57,255,20,0.12), 0 8px 32px rgba(0,0,0,0.6);
+  animation: alert-slide 0.4s cubic-bezier(0.16,1,0.3,1);
+  pointer-events: all;
+}
+
+@keyframes alert-slide {
+  from { transform: translateX(110%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.alert-card.out {
+  animation: alert-out 0.3s ease forwards;
+}
+
+@keyframes alert-out {
+  to { transform: translateX(110%); opacity: 0; }
+}
+
+.alert-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.alert-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--green);
+  text-transform: uppercase;
+}
+
+.alert-x {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0;
+  line-height: 1;
+}
+
+.alert-x:hover { color: var(--text); }
+
+.alert-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+
+.alert-addr {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.alert-coords {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 3px;
+  letter-spacing: 0.5px;
+}
+
+/* Log */
+.log-section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.log-body {
+  padding: 10px 14px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  max-height: 100px;
+  overflow-y: auto;
+  letter-spacing: 1px;
+}
+
+.log-body::-webkit-scrollbar { width: 2px; }
+.log-body::-webkit-scrollbar-thumb { background: var(--border); }
+
+.log-line { padding: 1px 0; }
+.log-line.red { color: var(--red); }
+.log-line.green { color: var(--green); }
+.log-line.gold { color: var(--gold); }
+
+@media (max-width: 520px) {
+  .controls-grid { grid-template-columns: 1fr; }
+  .control-box.full { grid-column: 1; }
+  .city-grid { grid-template-columns: repeat(2, 1fr); }
+  .cat-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .en-title { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="alert-stack" id="alertStack"></div>
+
+<div class="app">
+
+  <header>
+    <div class="header-left">
+      <div class="jp-title">ランドロード物件スカウト</div>
+      <div class="en-title">LANDLORD <span>JAPAN</span> SCOUT</div>
+      <div class="subtitle">FOURSQUARE LIVE · PROPERTY FINDER · 日本</div>
+    </div>
+    <div class="header-emblem">🇯🇵</div>
+  </header>
+
+  <!-- API Key -->
+  <div class="api-section">
+    <div class="api-header">
+      <span class="api-label">// Foursquare API Key</span>
+      <span class="api-status disconnected" id="apiStatus">NOT CONNECTED</span>
+    </div>
+    <div class="api-row">
+      <input class="api-input" id="apiKeyInput" type="password" placeholder="Paste your Foursquare API key here..." />
+      <button class="btn-connect" onclick="connectApi()">CONNECT</button>
+    </div>
+    <div class="api-hint">
+      Get a free key at <a href="https://foursquare.com/developers" target="_blank">foursquare.com/developers</a> → Create Project → Copy API Key (10,000 free calls/month)
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls-grid">
+
+    <!-- Cities -->
+    <div class="control-box">
+      <div class="control-head">// Target Cities</div>
+      <div class="control-body">
+        <div class="city-grid" id="cityGrid"></div>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="control-box">
+      <div class="control-head">// Property Categories</div>
+      <div class="control-body">
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scan -->
+  <div class="scan-wrap">
+    <button class="btn-scan" id="scanBtn" onclick="toggleScan()" disabled>
+      CONNECT API TO START
+    </button>
+    <div class="interval-wrap">
+      <span class="interval-label">INTERVAL</span>
+      <select class="interval-select" id="intervalSel">
+        <option value="10000">10 sec</option>
+        <option value="30000" selected>30 sec</option>
+        <option value="60000">1 min</option>
+        <option value="120000">2 min</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat" id="statScans"><div class="stat-num" id="numScans">0</div><div class="stat-lbl">Scans</div></div>
+    <div class="stat" id="statFound"><div class="stat-num red" id="numFound">0</div><div class="stat-lbl">Found</div></div>
+    <div class="stat" id="statNew"><div class="stat-num green" id="numNew">0</div><div class="stat-lbl">New</div></div>
+    <div class="stat" id="statAlerts"><div class="stat-num gold" id="numAlerts">0</div><div class="stat-lbl">Alerts</div></div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-section">
+    <div class="results-head">
+      <span class="results-title">// Property Feed — Japan</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="results-count" id="resultsCount">0 PROPERTIES</span>
+        <button class="btn-clear" onclick="clearResults()">CLEAR</button>
+      </div>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">SCANNING FOURSQUARE...</div>
+    </div>
+    <div class="property-list" id="propList">
+      <div class="empty-state">
+        <div class="empty-kanji">東京</div>
+        <div class="empty-text">Awaiting scan</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="log-section">
+    <div class="results-head">
+      <span class="results-title">// System Log</span>
+      <button class="btn-clear" onclick="clearLog()">CLEAR</button>
+    </div>
+    <div class="log-body" id="logBody">
+      <div class="log-line">[ LANDLORD JAPAN SCOUT — READY ]</div>
+      <div class="log-line">[ ENTER FOURSQUARE API KEY TO BEGIN ]</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────
+const CITIES = [
+  { id: 'tokyo',     label: 'Tokyo',     jp: '東京', ll: '35.6762,139.6503' },
+  { id: 'osaka',     label: 'Osaka',     jp: '大阪', ll: '34.6937,135.5023' },
+  { id: 'kyoto',     label: 'Kyoto',     jp: '京都', ll: '35.0116,135.7681' },
+  { id: 'yokohama',  label: 'Yokohama',  jp: '横浜', ll: '35.4437,139.6380' },
+  { id: 'sapporo',   label: 'Sapporo',   jp: '札幌', ll: '43.0618,141.3545' },
+  { id: 'fukuoka',   label: 'Fukuoka',   jp: '福岡', ll: '33.5904,130.4017' },
+  { id: 'nagoya',    label: 'Nagoya',    jp: '名古屋', ll: '35.1815,136.9066' },
+  { id: 'hiroshima', label: 'Hiroshima', jp: '広島', ll: '34.3853,132.4553' },
+  { id: 'naha',      label: 'Okinawa',   jp: '那覇', ll: '26.2124,127.6809' },
+];
+
+// Foursquare category IDs relevant to Landlord
+const CATEGORIES = [
+  { id: 'airport',    label: 'Airport',   icon: '✈️', fsqIds: '19040' },
+  { id: 'stadium',    label: 'Stadium',   icon: '🏟️', fsqIds: '18021' },
+  { id: 'hotel',      label: 'Hotel',     icon: '🏨', fsqIds: '19913' },
+  { id: 'museum',     label: 'Museum',    icon: '🏛️', fsqIds: '10027' },
+  { id: 'temple',     label: 'Temple',    icon: '⛩️', fsqIds: '12098' },
+  { id: 'park',       label: 'Park',      icon: '🌳', fsqIds: '16032' },
+  { id: 'mall',       label: 'Mall',      icon: '🏬', fsqIds: '17114' },
+  { id: 'train',      label: 'Station',   icon: '🚉', fsqIds: '19046' },
+];
+
+// ── STATE ────────────────────────────────────────────────
+let apiKey = '';
+let apiConnected = false;
+let selectedCities = new Set(['tokyo']);
+let selectedCats = new Set(['airport', 'stadium', 'temple']);
+let scanning = false;
+let scanIntervalId = null;
+let seenFsqIds = new Set();
+let stats = { scans: 0, found: 0, newProps: 0, alerts: 0 };
+let allProperties = [];
+
+// ── BUILD UI ──────────────────────────────────────────────
+function buildCities() {
+  const grid = document.getElementById('cityGrid');
+  CITIES.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'city-btn' + (selectedCities.has(c.id) ? ' selected' : '');
+    btn.dataset.id = c.id;
+    btn.innerHTML = `${c.label}<span class="jp">${c.jp}</span>`;
+    btn.onclick = () => {
+      selectedCities.has(c.id) ? selectedCities.delete(c.id) : selectedCities.add(c.id);
+      btn.classList.toggle('selected');
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function buildCats() {
+  const grid = document.getElementById('catGrid');
+  CATEGORIES.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (selectedCats.has(c.id) ? ' selected' : '');
+    btn.dataset.id = c.id;
+    btn.innerHTML = `<span class="icon">${c.icon}</span>${c.label}`;
+    btn.onclick = () => {
+      selectedCats.has(c.id) ? selectedCats.delete(c.id) : selectedCats.add(c.id);
+      btn.classList.toggle('selected');
+    };
+    grid.appendChild(btn);
+  });
+}
+
+// ── API ──────────────────────────────────────────────────
+function connectApi() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key) { log('⚠ Please enter an API key', 'red'); return; }
+  apiKey = key;
+  apiConnected = true;
+  document.getElementById('apiStatus').className = 'api-status connected';
+  document.getElementById('apiStatus').textContent = 'CONNECTED';
+  document.getElementById('apiKeyInput').value = '●'.repeat(20);
+  const btn = document.getElementById('scanBtn');
+  btn.disabled = false;
+  btn.textContent = '▶  START SCAN';
+  log('✓ API key accepted — ready to scan', 'green');
+}
+
+async function fetchPlaces(cityConfig, catConfig) {
+  const params = new URLSearchParams({
+    ll: cityConfig.ll,
+    categories: catConfig.fsqIds,
+    radius: '15000',
+    limit: '10',
+    fields: 'fsq_id,name,categories,location,geocodes',
+    sort: 'POPULARITY'
+  });
+
+  // Try multiple CORS proxies in sequence
+  const fsqTarget = `https://api.foursquare.com/v3/places/search?${params}`;
+  const proxies = [
+    `https://corsproxy.io/?${encodeURIComponent(fsqTarget)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(fsqTarget)}`,
+    `https://thingproxy.freeboard.io/fetch/${fsqTarget}`,
+  ];
+
+  let lastErr = null;
+  for (const proxyUrl of proxies) {
+    try {
+      const res = await fetch(proxyUrl, {
+        headers: {
+          'Authorization': apiKey,
+          'Accept': 'application/json',
+          'x-api-key': apiKey
+        }
+      });
+
+      if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        lastErr = `HTTP ${res.status} — ${body.slice(0, 120)}`;
+        log(`  Proxy failed (${res.status}): ${proxyUrl.split('?')[0]}`, 'red');
+        continue;
+      }
+
+      const data = await res.json();
+      return data.results || [];
+    } catch (e) {
+      lastErr = e.message;
+      log(`  Proxy error: ${e.message}`, 'red');
+    }
+  }
+
+  throw new Error(lastErr || 'All proxies failed');
+}
+
+// ── SCAN ──────────────────────────────────────────────────
+function toggleScan() {
+  scanning ? stopScan() : startScan();
+}
+
+function startScan() {
+  if (!apiConnected) { log('⚠ Connect API first', 'red'); return; }
+  if (selectedCities.size === 0) { log('⚠ Select at least one city', 'red'); return; }
+  if (selectedCats.size === 0) { log('⚠ Select at least one category', 'red'); return; }
+
+  scanning = true;
+  const btn = document.getElementById('scanBtn');
+  btn.textContent = '■  STOP SCAN';
+  btn.classList.add('scanning');
+
+  log('▶ Scan started', 'green');
+  log(`  Cities: ${[...selectedCities].join(', ')}`, null);
+  log(`  Categories: ${[...selectedCats].join(', ')}`, null);
+
+  runScan();
+  const interval = parseInt(document.getElementById('intervalSel').value);
+  scanIntervalId = setInterval(runScan, interval);
+}
+
+function stopScan() {
+  scanning = false;
+  clearInterval(scanIntervalId);
+  const btn = document.getElementById('scanBtn');
+  btn.textContent = '▶  START SCAN';
+  btn.classList.remove('scanning');
+  hideProgress();
+  log('■ Scan stopped', 'red');
+}
+
+async function runScan() {
+  stats.scans++;
+  document.getElementById('numScans').textContent = stats.scans;
+  log(`[ SCAN #${stats.scans} ]`, 'gold');
+
+  showProgress(0, 'QUERYING FOURSQUARE...');
+
+  const cities = CITIES.filter(c => selectedCities.has(c.id));
+  const cats = CATEGORIES.filter(c => selectedCats.has(c.id));
+  const total = cities.length * cats.length;
+  let done = 0;
+
+  for (const city of cities) {
+    for (const cat of cats) {
+      try {
+        const places = await fetchPlaces(city, cat);
+        log(`  ${city.label} · ${cat.label} → ${places.length} results`, null);
+
+        places.forEach(p => processPlace(p, city, cat));
+
+        done++;
+        showProgress(Math.round((done / total) * 100), `${city.label} · ${cat.label}`);
+
+        // Small delay to avoid rate limiting
+        await sleep(200);
+      } catch (err) {
+        log(`  ✗ ${city.label}/${cat.label}: ${err.message}`, 'red');
+        done++;
+      }
+    }
+  }
+
+  showProgress(100, 'SCAN COMPLETE');
+  document.getElementById('numFound').textContent = stats.found;
+  setTimeout(hideProgress, 1200);
+}
+
+function processPlace(place, city, cat) {
+  const id = place.fsq_id;
+  const isNew = !seenFsqIds.has(id);
+
+  if (isNew) {
+    seenFsqIds.add(id);
+    stats.found++;
+    stats.newProps++;
+    document.getElementById('numFound').textContent = stats.found;
+    document.getElementById('numNew').textContent = stats.newProps;
+
+    const prop = buildPropData(place, city, cat);
+    allProperties.unshift(prop);
+    renderProperty(prop, true);
+    updateCount();
+
+    // Alert for new property
+    stats.alerts++;
+    document.getElementById('numAlerts').textContent = stats.alerts;
+    showAlert(prop, cat);
+    log(`  ✓ NEW: ${prop.name} — ${prop.address}`, 'green');
+  }
+}
+
+function buildPropData(place, city, cat) {
+  const loc = place.location || {};
+  const geo = place.geocodes?.main || {};
+
+  // Build human-readable address
+  const parts = [
+    loc.address,
+    loc.neighborhood || loc.locality,
+    loc.region
+  ].filter(Boolean);
+
+  const address = parts.join(', ') || loc.formatted_address || city.label;
+
+  return {
+    fsqId: place.fsq_id,
+    name: place.name,
+    city: city.label,
+    cityJp: city.jp,
+    address: address,
+    fullAddress: loc.formatted_address || address,
+    lat: geo.latitude || null,
+    lng: geo.longitude || null,
+    catId: cat.id,
+    catLabel: cat.label,
+    catIcon: cat.icon,
+  };
+}
+
+// ── RENDER ────────────────────────────────────────────────
+function renderProperty(prop, prepend = false) {
+  const list = document.getElementById('propList');
+  const empty = list.querySelector('.empty-state');
+  if (empty) empty.remove();
+
+  const card = document.createElement('div');
+  card.className = 'prop-card';
+
+  const mapsUrl = prop.lat
+    ? `https://www.google.com/maps?q=${prop.lat},${prop.lng}`
+    : `https://www.google.com/maps/search/${encodeURIComponent(prop.name + ' ' + prop.city + ' Japan')}`;
+
+  const coordStr = prop.lat ? `${prop.lat.toFixed(4)}, ${prop.lng.toFixed(4)}` : '—';
+
+  card.innerHTML = `
+    <div class="prop-cat-bar" style="background:${catColor(prop.catId)}"></div>
+    <div class="prop-main">
+      <div class="prop-name">${prop.name}</div>
+      <div class="prop-location">
+        <span class="prop-addr">📍 ${prop.address}</span>
+        <span class="prop-city-tag">${prop.cityJp} ${prop.city.toUpperCase()}</span>
+      </div>
+      <div class="prop-meta">
+        <span class="cat-tag">${prop.catIcon} ${prop.catLabel}</span>
+        <span>${coordStr}</span>
+      </div>
+    </div>
+    <div class="prop-side">
+      <button class="prop-map-btn" onclick="window.open('${mapsUrl}','_blank')">📍 LOCATE</button>
+      <div class="prop-coords">${coordStr}</div>
+    </div>
+  `;
+
+  if (prepend) list.insertBefore(card, list.firstChild);
+  else list.appendChild(card);
+
+  // Keep list manageable
+  while (list.children.length > 100) list.removeChild(list.lastChild);
+}
+
+function catColor(id) {
+  const colors = {
+    airport: '#e8192c', stadium: '#ff6b35', hotel: '#c8a84b',
+    museum: '#8b5cf6', temple: '#ec4899', park: '#39ff14',
+    mall: '#00e5ff', train: '#f59e0b'
+  };
+  return colors[id] || '#e8192c';
+}
+
+function showAlert(prop, cat) {
+  const stack = document.getElementById('alertStack');
+  const card = document.createElement('div');
+  card.className = 'alert-card';
+
+  const mapsUrl = prop.lat
+    ? `https://www.google.com/maps?q=${prop.lat},${prop.lng}`
+    : `https://www.google.com/maps/search/${encodeURIComponent(prop.name + ' Japan')}`;
+
+  const coordStr = prop.lat ? `${prop.lat.toFixed(4)}, ${prop.lng.toFixed(4)}` : '';
+
+  card.innerHTML = `
+    <div class="alert-top">
+      <span class="alert-badge">${cat.icon} New Property Found</span>
+      <button class="alert-x" onclick="dismissAlert(this)">×</button>
+    </div>
+    <div class="alert-name">${prop.name}</div>
+    <div class="alert-addr">📍 ${prop.address}</div>
+    <div class="alert-addr" style="color:var(--muted);margin-top:2px">${prop.cityJp} · ${prop.city}</div>
+    ${coordStr ? `<div class="alert-coords">⊕ ${coordStr}</div>` : ''}
+    <button onclick="window.open('${mapsUrl}','_blank')" style="margin-top:8px;background:rgba(200,168,75,0.1);border:1px solid var(--gold);color:var(--gold);padding:5px 12px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;width:100%">OPEN IN MAPS</button>
+  `;
+
+  stack.appendChild(card);
+  setTimeout(() => dismissAlert(card.querySelector('.alert-x')), 10000);
+}
+
+function dismissAlert(closeBtn) {
+  const card = closeBtn.closest('.alert-card');
+  if (!card) return;
+  card.classList.add('out');
+  setTimeout(() => card.remove(), 300);
+}
+
+// ── HELPERS ───────────────────────────────────────────────
+function showProgress(pct, text) {
+  document.getElementById('progressWrap').classList.add('visible');
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = text;
+}
+
+function hideProgress() {
+  document.getElementById('progressWrap').classList.remove('visible');
+  document.getElementById('progressFill').style.width = '0%';
+}
+
+function updateCount() {
+  document.getElementById('resultsCount').textContent = `${allProperties.length} PROPERTIES`;
+}
+
+function clearResults() {
+  document.getElementById('propList').innerHTML = '<div class="empty-state"><div class="empty-kanji">東京</div><div class="empty-text">Awaiting scan</div></div>';
+  allProperties = [];
+  seenFsqIds.clear();
+  stats.found = 0; stats.newProps = 0; stats.alerts = 0;
+  document.getElementById('numFound').textContent = '0';
+  document.getElementById('numNew').textContent = '0';
+  document.getElementById('numAlerts').textContent = '0';
+  updateCount();
+}
+
+function log(msg, cls = null) {
+  const body = document.getElementById('logBody');
+  const line = document.createElement('div');
+  line.className = 'log-line' + (cls ? ` ${cls}` : '');
+  const t = new Date().toLocaleTimeString('en-GB', { hour12: false });
+  line.textContent = `[${t}] ${msg}`;
+  body.appendChild(line);
+  body.scrollTop = body.scrollHeight;
+}
+
+function clearLog() {
+  document.getElementById('logBody').innerHTML = '<div class="log-line">[ LOG CLEARED ]</div>';
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── INIT ──────────────────────────────────────────────────
+buildCities();
+buildCats();
+</script>
+</body>
+</html>
